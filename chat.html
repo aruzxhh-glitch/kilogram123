@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kilogram — чат</title><script src="scale.js"></script><script src="calls.js"></script><script src="social.js"></script><script>document.write(FONTS)</script>
+<link rel="stylesheet" href="style.css">
+</head><body class="chatp">
+<div id="hdr"></div>
+<main><div class="sheet panel">
+ <div class="head"><div><h2>Общий чат</h2><p>Рядом с каждым сообщением — вес автора, дата и время</p></div></div>
+ <div id="log" aria-live="polite"></div>
+ <form id="f" class="sendf"><input id="t" placeholder="Сообщение" autocomplete="off" aria-label="Сообщение"><button class="btn">Отправить</button></form>
+</div></main>
+<script>
+document.getElementById('hdr').outerHTML=nav('chat.html');
+if(!KG.tok)location.href='home.html';
+paintMe();document.getElementById('me').onclick=()=>location.href='home.html';
+const L=msgList(document.getElementById('log'));
+L.onDel=o=>net.send({type:'delMsg',id:o.id});
+const net=connect(o=>{
+ if(o.type=='init'){L.clear();o.messages.forEach(m=>L.add(m,m.name==KG.n));if(!o.messages.length)L.sys('Здесь пока никто не писал.')}
+ else if(o.type=='chat')L.add(o,o.name==KG.n);
+ else if(o.type=='del'&&o.kind=='msg')L.remove(o.id);
+ else if(o.type=='close')L.sys('Связь потеряна. Запусти сервер: node server.js')});
+addCircleBtn(document.getElementById('f'),c=>net.send({type:'chat',circle:c}));
+document.getElementById('f').onsubmit=e=>{e.preventDefault();const t=document.getElementById('t');
+ if(!t.value.trim()||!net.ok)return;net.send({type:'chat',text:t.value});t.value=''};
+</script></body></html>

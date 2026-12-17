@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kilogram — рейтинг</title><script src="scale.js"></script><script src="calls.js"></script><script>document.write(FONTS)</script>
+<link rel="stylesheet" href="style.css">
+<style>
+main{grid-template-columns:minmax(0,680px)}
+.list{padding:24px 28px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.row{display:grid;grid-template-columns:44px 130px 1fr 70px;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border:0}
+.bar{height:8px;border-radius:4px;background:var(--soft);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--ink);border-radius:4px;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.row.mine .bar i{background:var(--needle)}
+.row .num{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.row b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:600px){.row{grid-template-columns:44px 1fr 60px}.bar{display:none}}
+</style></head><body>
+<div id="hdr"></div>
+<main><section class="sheet list"><div class="top"><h2>Рейтинг</h2><button class="btn ghost" id="srt">Сначала лёгкие</button></div><div id="l"></div></section></main>
+<script>
+document.getElementById('hdr').outerHTML=nav('rating.html');
+paintMe();document.getElementById('me').onclick=()=>location.href='home.html';
+let data=[],desc=true;
+function draw(){const l=document.getElementById('l');l.replaceChildren();
+ if(!data.length){l.innerHTML='<p style="color:var(--mut)">Пока никого не взвесили.</p>'}
+ [...data].filter(r=>r.kg>0).sort((a,b)=>desc?b.kg-a.kg:a.kg-b.kg).forEach(r=>{const d=document.createElement('div');d.className='row'+(r.me?' mine':'');
+  d.innerHTML='<div class="ava"></div><b></b><div class="bar"><i></i></div><span class="num"></span>';
+  d.querySelector('.ava').replaceWith(avEl(r.kg,r.name));d.querySelector('b').textContent=r.name+(r.me?' (вы)':'');d.querySelector('.num').textContent=r.kg+' кг';
+  l.append(d);requestAnimationFrame(()=>d.querySelector('i').style.width=Math.min(100,r.kg/1.8)+'%')});
+ document.getElementById('srt').textContent=desc?'Сначала лёгкие':'Сначала тяжёлые'}
+document.getElementById('srt').onclick=()=>{desc=!desc;draw()};
+connect(o=>{if(o.type=='init'||o.type=='users'){data=Object.entries(o.users).map(([n,v])=>({name:n,kg:typeof v=='number'?v:v.kg,me:n==KG.n}));draw()}});
+</script></body></html>

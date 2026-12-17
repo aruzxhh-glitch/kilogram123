@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kilogram — сообщества</title><script src="scale.js"></script><script src="calls.js"></script><script src="social.js"></script><script>document.write(FONTS)</script>
+<link rel="stylesheet" href="style.css">
+<style>
+.gh{gap:14px}.gh .tx{flex:1;min-width:0}.gh h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gh .av{width:48px;height:48px;font-size:25px}
+.about{padding:16px 0;color:var(--mut);border-bottom:1px solid var(--line)}
+.gcomp{padding:16px 0;border-bottom:1px solid var(--line)}
+.gcomp textarea{width:100%;resize:none;height:64px;background:transparent;padding:6px 0;font-size:16px;border-radius:0}.gcomp textarea:focus{outline:0}
+.gcomp .row{display:flex;gap:10px;align-items:center}.gcomp .row span{flex:1}
+.pend{position:relative;width:fit-content;margin:4px 0 10px}.pend img{display:block;max-width:100%;max-height:200px;border-radius:14px}
+.pend .circ{margin:0}.pend button.x{position:absolute;top:6px;right:6px;border:0;border-radius:999px;background:rgba(0,0,0,.65);color:#fff;padding:3px 11px;cursor:pointer;font-size:13px;z-index:2}
+.note{color:var(--mut);padding:16px 0;border-bottom:1px solid var(--line)}
+.gp{display:grid;grid-template-columns:44px 1fr;gap:14px;padding:18px 0;border-bottom:1px solid var(--line)}
+.gp h3{font:600 15px Onest,system-ui,sans-serif;margin:0 0 4px;display:flex;gap:8px;align-items:center}.gp h3 time{margin-left:auto;font-weight:400;font-size:13px;color:var(--mut)}
+.gp .t{margin:0 0 10px;white-space:pre-wrap;word-break:break-word}
+.gp .xd{border:0;background:none;color:var(--mut);cursor:pointer;font-size:14px;padding:0 0 0 6px}.gp .xd:hover{color:var(--needle)}
+.pimg{display:block;max-width:100%;max-height:420px;border-radius:16px;margin:2px 0 12px;cursor:zoom-in}.pimg.big{max-height:none;cursor:zoom-out}
+.acts{display:flex;align-items:center}.acts button{display:flex;align-items:center;gap:7px;margin-right:22px;font:500 14px Onest,system-ui,sans-serif;background:none;border:0;padding:0;color:var(--mut);cursor:pointer}
+.acts button:hover{color:var(--ink)}.acts .on{color:var(--needle)}
+.li{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.li.b{stroke-width:1.3}.li.f{width:27px;height:27px;fill:currentColor;stroke-width:2.6;margin:-3px -2px}
+.thr{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}.cl{display:flex;flex-direction:column;gap:12px;margin-bottom:12px}
+.cmt{display:flex;gap:10px}.cmt .av{width:32px;height:32px;font-size:17px}.cmt .bd{background:var(--soft);border-radius:16px;padding:7px 14px;min-width:0}
+.cmt .mt{display:flex;gap:8px;align-items:center;font-size:13px;font-weight:600}.cmt .t{word-break:break-word;font-size:15px}
+.cf{display:flex;gap:8px}.cf input{flex:1;min-width:0;padding:10px 16px;border-radius:999px}
+.mk .kinds{display:flex;gap:8px}.mk .kinds button{flex:1;border:0;background:var(--soft);color:var(--ink);border-radius:14px;padding:10px;cursor:pointer;font:500 14px Onest,system-ui,sans-serif;text-align:left}
+.mk .kinds b{display:block;font-size:15px}.mk .kinds .on{box-shadow:inset 0 0 0 2px var(--ink)}.mk .kinds small{color:var(--mut)}
+.mk .em{display:flex;gap:6px;flex-wrap:wrap}.mk .em button{width:40px;height:40px;border-radius:12px;border:0;background:var(--soft);font-size:21px;cursor:pointer}.mk .em .on{box-shadow:inset 0 0 0 2px var(--ink)}
+.mk .err{color:var(--needle);font-size:14px;min-height:0}
+</style></head><body class="chatp wide">
+<div id="hdr"></div>
+<main><div class="sheet panel"><div class="dmw" id="w">
+ <section class="dml" aria-label="Сообщества">
+  <div class="head"><h2>Сообщества</h2><button class="btn sm" id="new" style="margin-left:auto">Создать</button></div>
+  <div class="sr"><input id="q" placeholder="Найти сообщество" aria-label="Поиск" autocomplete="off"></div>
+  <div class="tabs"><button class="on" data-t="mine">Мои</button><button data-t="all">Все</button></div>
+  <div class="ls" id="ls"></div>
+ </section>
+ <section class="dmr" aria-label="Сообщество">
+  <div class="none" id="none">Выбери сообщество или создай своё.<br>Группа — пишут все участники, паблик — пишет только автор.</div>
+  <div class="head gh" id="gh" hidden><button class="back" id="bk" aria-label="Назад">←</button><div id="gav"></div><div class="tx"><h2 id="gn"></h2><p id="gm"></p></div><button class="btn sm" id="act"></button></div>
+  <div class="gb" id="gb" hidden></div>
+ </section>
+</div></div></main>
+<script>
+document.getElementById('hdr').outerHTML=nav('groups.html');
+if(!KG.tok)location.href='home.html';
+paintMe();document.getElementById('me').onclick=()=>location.href='home.html';
+const $=id=>document.getElementById(id);
+let groups={},cache={},cur=decodeURIComponent((location.hash.match(/^#g-(.+)/)||[])[1]||''),tab='mine',els={},pend={img:'',circle:null};
+const mine=g=>g.members.includes(KG.n),canPost=g=>mine(g)&&(g.kind=='group'||g.owner==KG.n);
+const plural=n=>n+' '+(n%10==1&&n%100!=11?'участник':[2,3,4].includes(n%10)&&![12,13,14].includes(n%100)?'участника':'участников');
+const sub=g=>(g.kind=='public'?'Паблик':'Группа')+' · '+(g.kind=='public'?n2(g.members.length):plural(g.members.length));
+const n2=n=>n+' '+(n%10==1&&n%100!=11?'подписчик':[2,3,4].includes(n%10)&&![12,13,14].includes(n%100)?'подписчика':'подписчиков');
+function gav(g,size){const d=h('div','av',g.emoji);let k=0;for(const c of g.name)k+=c.charCodeAt(0);d.style.cssText=`width:${size}px;height:${size}px;font-size:${size*.5}px;background:${TIERS[k%6][4]}`;return d}
+function drawList(){const box=$('ls'),f=$('q').value.trim().toLowerCase();box.replaceChildren();
+ const l=Object.values(groups).filter(g=>(tab=='all'||mine(g))&&g.name.toLowerCase().includes(f)).sort((a,b)=>b.members.length-a.members.length);
+ if(!l.length)box.append(h('p','',tab=='mine'&&!f?'Ты пока никуда не вступил. Загляни во вкладку «Все» или создай своё.':'Ничего не нашлось.')),box.lastChild.style.cssText='color:var(--mut);padding:10px 12px';
+ l.forEach(g=>{const b=h('button','pr'+(g.id==cur?' on':''));b.type='button';b.innerHTML='<div class="pt"><b><span></span></b><small></small></div>';
+  b.querySelector('span').textContent=g.name;b.querySelector('small').textContent=sub(g);b.prepend(gav(g,42));b.onclick=()=>open(g.id);box.append(b)})}
+function head(){const g=groups[cur];if(!g)return;$('gav').replaceChildren(gav(g,48));$('gn').textContent=g.name;$('gm').textContent=sub(g)+' · автор '+g.owner;
+ const a=$('act');a.hidden=false;a.className='btn sm';
+ if(g.owner==KG.n||(!mine(g)&&false)){a.textContent='Удалить';a.className='btn ghost sm';a.onclick=()=>confirm('Удалить «'+g.name+'» со всеми постами?')&&net.send({type:'gDel',id:g.id})}
+ else if(mine(g)){a.textContent=g.kind=='public'?'Отписаться':'Выйти';a.className='btn ghost sm';a.onclick=()=>net.send({type:'gLeave',id:g.id})}
+ else{a.textContent=g.kind=='public'?'Подписаться':'Вступить';a.onclick=()=>net.send({type:'gJoin',id:g.id})}}
+function open(id){const g=groups[id];if(!g)return;cur=id;history.replaceState(null,'','#g-'+id);pend={img:'',circle:null};
+ $('w').classList.add('open');$('none').hidden=true;$('gh').hidden=$('gb').hidden=false;head();drawList();body();net.send({type:'gOpen',id})}
+function body(){const g=groups[cur],box=$('gb');if(!g)return;box.replaceChildren();els={};
+ if(g.about)box.append(h('div','about',g.about));
+ if(canPost(g)){const c=h('div','gcomp');c.innerHTML='<textarea maxlength="600" placeholder="'+(g.kind=='public'?'Новая запись в паблике':'Написать в группу')+'" aria-label="Текст"></textarea><div class="pend" hidden></div><div class="row"><button type="button" class="btn ghost sm" data-a="ph">Фото</button><span></span><button type="button" class="btn sm" data-a="pub">Опубликовать</button></div><input type="file" accept="image/*" hidden>';
+  box.append(c);const ta=c.querySelector('textarea'),pe=c.querySelector('.pend'),row=c.querySelector('.row');
+  addCircleBtn(row,v=>{pend.circle=v;pend.img='';showPend()});
+  const showPend=()=>{pe.replaceChildren();pe.hidden=!(pend.img||pend.circle);if(pend.img){const i=document.createElement('img');i.src=pend.img;pe.append(i)}if(pend.circle)pe.append(circleEl(pend.circle));
+   const x=h('button','x','Убрать');x.type='button';x.onclick=()=>{pend={img:'',circle:null};showPend()};pe.append(x)};
+  c.querySelector('[data-a=ph]').onclick=()=>c.querySelector('input').click();
+  c.querySelector('input').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{pend={img:await shrink(f),circle:null};showPend()}catch{alert('Не удалось открыть фото')}};
+  c.querySelector('[data-a=pub]').onclick=()=>{const t=ta.value.trim();if(!t&&!pend.img&&!pend.circle)return;net.send({type:'gPost',id:g.id,text:t,img:pend.img,circle:pend.circle});ta.value='';pend={img:'',circle:null};showPend()}}
+ else box.append(h('div','note',!mine(g)?(g.kind=='public'?'Подпишись, чтобы ставить лайки и комментировать.':'Вступи в группу, чтобы писать, ставить лайки и комментировать.'):'В паблике записи публикует только автор. Ты можешь лайкать и комментировать.'));
+ const l=h('div');l.id='gl';box.append(l);const p=cache[cur];
+ if(!p)l.append(h('p','note','Загружаем…'));else if(!p.length)l.append(h('p','note','Пока нет записей.'));else p.forEach(x=>l.append(card(g,x)))}
+function fillLikes(p){const d=els[p.id];if(!d)return;const l=p.likes||{},n=Object.keys(l).length,b=d.querySelector('.lk');
+ b.innerHTML=likeSvg(KG.w)+'<span>'+n+'</span>';b.classList.toggle('on',Object.hasOwn(l,KG.n));b.title=n?Object.keys(l).join(', '):'Лайк'}
+function fillCm(p){const d=els[p.id];if(!d)return;const cs=p.comments||[],cl=d.querySelector('.cl');d.querySelector('.cm').textContent='Комментарии'+(cs.length?' '+cs.length:'');cl.replaceChildren();
+ cs.forEach(c=>{const e=h('div','cmt');e.innerHTML='<div class="bd"><div class="mt"><span class="n"></span><i class="chip"></i></div><span class="t"></span></div>';
+  e.querySelector('.n').textContent=c.name;e.querySelector('.chip').textContent=c.kg+' кг';e.querySelector('.t').textContent=c.text;e.prepend(avEl(c.kg,c.name));cl.append(e)})}
+function card(g,p){const d=h('article','gp');els[p.id]=d;d.dataset.id=p.id;
+ d.innerHTML='<div class="ava"></div><div><h3><span class="n"></span><i class="chip"></i><time></time></h3><p class="t"></p><div class="media"></div><div class="acts"><button class="lk" type="button"></button><button class="cm" type="button"></button></div><div class="thr" hidden><div class="cl"></div><form class="cf"><input maxlength="300" placeholder="Комментарий" aria-label="Комментарий"><button class="btn sm">Отправить</button></form></div></div>';
+ d.querySelector('.ava').replaceWith(avEl(p.kg,p.name));d.querySelector('.n').textContent=p.name;d.querySelector('.chip').textContent=p.kg+' кг';
+ const tm=d.querySelector('time');tm.textContent=stamp(p.ts);
+ if(p.name==KG.n||g.owner==KG.n||KG.can('delete_content')){const x=h('button','xd','✕');x.type='button';x.title='Удалить';x.onclick=()=>confirm('Удалить запись?')&&net.send({type:'gDelPost',id:g.id,postId:p.id});tm.after(x)}
+ const t=d.querySelector('.t');t.textContent=p.text;t.hidden=!p.text;const md=d.querySelector('.media');
+ if(p.img){const i=document.createElement('img');i.className='pimg';i.alt='Фото';i.src=p.img;i.onclick=()=>i.classList.toggle('big');md.append(i)}
+ if(p.circle)md.append(circleEl(p.circle));
+ const thr=d.querySelector('.thr');d.querySelector('.cm').onclick=()=>{thr.hidden=!thr.hidden;if(!thr.hidden&&mine(g))thr.querySelector('input').focus()};
+ d.querySelector('.lk').onclick=()=>mine(g)&&net.send({type:'gLike',id:g.id,postId:p.id});
+ const cf=d.querySelector('.cf');if(!mine(g))cf.replaceWith(h('p','note','Вступи, чтобы комментировать'));
+ else cf.onsubmit=e=>{e.preventDefault();const i=cf.querySelector('input'),v=i.value.trim();if(!v)return;net.send({type:'gComment',id:g.id,postId:p.id,text:v});i.value=''};
+ fillLikes(p);fillCm(p);return d}
+const find=(id,pid)=>(cache[id]||[]).find(x=>x.id==pid);
+const net=connect(o=>{
+ if(o.type=='social'){groups={};o.groups.forEach(g=>groups[g.id]=g);drawList();if(cur&&groups[cur])open(cur)}
+ else if(o.type=='gNew'){groups[o.g.id]=o.g;drawList();if(o.by==KG.n){tab='mine';document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t==tab));drawList();open(o.g.id)}}
+ else if(o.type=='gInfo'){groups[o.g.id]=o.g;drawList();if(cur==o.g.id){head();body()}}
+ else if(o.type=='gGone'){delete groups[o.id];delete cache[o.id];if(cur==o.id){cur='';history.replaceState(null,'','groups.html');$('w').classList.remove('open');$('gh').hidden=$('gb').hidden=true;$('none').hidden=false}drawList()}
+ else if(o.type=='gPosts'){cache[o.id]=o.posts;if(cur==o.id)body()}
+ else if(o.type=='gPost'){if(cache[o.id]){cache[o.id].unshift(o.post);if(cur==o.id){const l=$('gl');if(l){const e=l.querySelector('p.note');e&&e.remove();l.prepend(card(groups[cur],o.post))}}}}
+ else if(o.type=='gComment'){const p=find(o.id,o.postId);if(p){p.comments.push(o.comment);fillCm(p)}}
+ else if(o.type=='gLikes'){const p=find(o.id,o.postId);if(p){p.likes=o.likes;fillLikes(p)}}
+ else if(o.type=='gPostGone'){if(cache[o.id])cache[o.id]=cache[o.id].filter(x=>x.id!=o.postId);if(cur==o.id)body()}
+ else if(o.type=='gErr')alert(o.text)});
+$('q').oninput=drawList;
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x==b));drawList()});
+$('bk').onclick=()=>{$('w').classList.remove('open');cur='';history.replaceState(null,'','groups.html');drawList()};
+addEventListener('hashchange',()=>{const m=location.hash.match(/^#g-(.+)/);if(m&&groups[m[1]]&&m[1]!=cur)open(m[1])});
+$('new').onclick=()=>{let kind='group',em='👥';const EM=['👥','📣','🎮','🎵','📚','🍕','⚽','🐾','💪','🎨'];
+ const m=h('div','sm-ov');m.innerHTML='<div class="smd mk"><h2>Новое сообщество</h2><input id="gn2" maxlength="30" placeholder="Название" aria-label="Название"><textarea id="ga" maxlength="200" rows="2" placeholder="О чём оно?" aria-label="Описание"></textarea><div class="kinds"><button type="button" data-k="group" class="on"><b>Группа</b><small>Пишут все участники</small></button><button type="button" data-k="public"><b>Паблик</b><small>Пишет только автор</small></button></div><div class="em"></div><div class="err"></div><div class="sc-a"><span></span><button type="button" class="btn ghost sm" data-a="x">Отмена</button><button type="button" class="btn sm" data-a="ok">Создать</button></div></div>';
+ document.body.append(m);const q=s=>m.querySelector(s),close=()=>{removeEventListener('keydown',esc);m.remove()},esc=e=>e.key=='Escape'&&close();addEventListener('keydown',esc);
+ m.querySelectorAll('.kinds button').forEach(b=>b.onclick=()=>{kind=b.dataset.k;m.querySelectorAll('.kinds button').forEach(x=>x.classList.toggle('on',x==b));if(kind=='public'&&em=='👥')pick('📣');if(kind=='group'&&em=='📣')pick('👥')});
+ const pick=e=>{em=e;m.querySelectorAll('.em button').forEach(x=>x.classList.toggle('on',x.textContent==e))};
+ EM.forEach(e=>{const b=h('button','',e);b.type='button';b.onclick=()=>pick(e);q('.em').append(b)});pick(em);
+ q('[data-a=x]').onclick=close;q('[data-a=ok]').onclick=()=>{const n=q('#gn2').value.trim();if(n.length<2)return q('.err').textContent='Название от 2 символов';net.send({type:'gCreate',name:n,about:q('#ga').value,kind,emoji:em});close()};q('#gn2').focus()};
+</script></body></html>

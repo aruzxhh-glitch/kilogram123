@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kilogram — лента</title><script src="scale.js"></script><script src="calls.js"></script><script src="social.js"></script><script>document.write(FONTS)</script>
+<link rel="stylesheet" href="style.css">
+<style>
+.feed{padding:8px 28px}
+.compose{display:grid;grid-template-columns:44px 1fr;gap:14px;padding:20px 0;border-bottom:1px solid var(--line)}
+.compose textarea{resize:none;height:72px;background:transparent;padding:10px 0;font-size:17px;border-radius:0}
+.compose textarea:focus{outline:0}
+.compose .row{display:flex;justify-content:space-between;align-items:center}
+.post{display:grid;grid-template-columns:44px 1fr;gap:14px;padding:20px 0;border-bottom:1px solid var(--line)}
+.post:last-child{border:0}
+.post h3{font:600 15px Onest;margin:0 0 4px;display:flex;gap:8px;align-items:center}
+.post h3 time{margin-left:auto;font-weight:400;font-size:13px;color:var(--mut)}
+.post p{margin:0 0 10px;font-size:16px;white-space:pre-wrap;word-break:break-word}
+.acts button,.acts a{font:500 14px Onest;background:none;border:0;padding:0;margin-right:18px;color:var(--mut);cursor:pointer;text-decoration:none}
+.acts button:hover,.acts a:hover{color:var(--ink)}.acts .on{color:var(--needle)}
+.empty{color:var(--mut);padding:30px 0}
+.mine{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:6px 0 10px}
+.mine b{font-size:17px}.mine small{color:var(--mut);font-size:13px}
+.ov{position:fixed;inset:0;background:rgba(21,25,29,.5);display:none;place-items:center;z-index:20;padding:16px;overflow:auto}
+.ov.show{display:grid}
+.modal{width:100%;max-width:400px;padding:28px;text-align:center;background:var(--sheet);border-radius:28px}
+.modal p{margin:0;color:var(--mut)}
+.step{display:none;flex-direction:column;gap:16px}.step.on{display:flex}
+.modal input{text-align:center}
+.face{width:168px;height:168px;margin:0 auto;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-size:84px;position:relative;overflow:hidden;transition:background .4s}
+.face .pic{opacity:0;transform:scale(.3);transition:.5s cubic-bezier(.2,1.5,.4,1)}
+.face.done .pic{opacity:1;transform:none}
+.scan{position:absolute;left:0;right:0;height:3px;background:var(--needle);box-shadow:0 0 16px 2px var(--needle);animation:sc 1s ease-in-out infinite alternate}
+.face.done .scan{display:none}
+@keyframes sc{from{top:6%}to{top:94%}}
+.verdict{font:600 18px Unbounded}
+.stamp{font:600 34px Unbounded}
+
+.compose .row{gap:10px}.compose .row .l{display:flex;gap:10px;align-items:center}
+#prev{position:relative;margin:4px 0 12px;width:fit-content}#prev img{display:block;max-width:100%;max-height:220px;border-radius:14px}
+#prev button{position:absolute;top:8px;right:8px;border:0;border-radius:999px;background:rgba(0,0,0,.65);color:#fff;padding:4px 12px;cursor:pointer;font-size:13px}
+.pimg{display:block;max-width:100%;max-height:420px;border-radius:16px;margin:2px 0 12px;cursor:zoom-in}.pimg.big{max-height:none;cursor:zoom-out}
+.acts{display:flex;align-items:center}.acts button{display:flex;align-items:center;gap:7px;margin-right:22px}
+.li{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.li.b{stroke-width:1.3}.li.f{width:27px;height:27px;fill:currentColor;stroke-width:2.6;margin:-3px -2px}
+.thr{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.cl{display:flex;flex-direction:column;gap:12px;margin-bottom:12px}
+.cmt{display:flex;gap:10px}.cmt .av{width:32px;height:32px;font-size:17px}
+.cmt .bd{background:var(--soft);border-radius:16px;padding:7px 14px;min-width:0}
+.cmt .mt{display:flex;gap:8px;align-items:center;font-size:13px;font-weight:600}.cmt time{font-weight:400;font-size:12px;color:var(--mut)}.cmt .t{word-break:break-word;font-size:15px}
+.tabs2{display:flex;gap:6px;justify-content:center}.tabs2 button{border:0;background:var(--soft);color:var(--mut);font:600 14px Onest,sans-serif;padding:9px 20px;border-radius:999px;cursor:pointer}.tabs2 button.on{background:var(--ink);color:var(--bg)}
+.err{margin:0;color:#e0361b;font-size:14px;min-height:0}.err:empty{display:none}.hintp{font-size:13px}
+.banb{background:#fde3df;color:#9c2410;border-radius:14px;padding:12px 14px;font-size:14px;text-align:left}
+.acts .dl{margin-left:auto;margin-right:0}.acts .dl:hover{color:#e0361b}
+.cmt .x{border:0;background:none;color:var(--mut);cursor:pointer;font-size:12px;padding:0 2px;margin-left:auto;opacity:.6}.cmt .x:hover{color:#e0361b;opacity:1}
+.cf{display:flex;gap:8px}.cf input{flex:1;min-width:0;padding:10px 16px;border-radius:999px}
+</style></head><body>
+<div id="hdr"></div>
+<main>
+ <section class="sheet feed" aria-label="Лента">
+  <div class="stories" id="stories" aria-label="Истории"></div>
+  <div class="compose"><div id="cav"></div><div>
+   <textarea id="txt" placeholder="Что нового? Можно добавить фото" aria-label="Текст поста"></textarea>
+   <div id="prev" hidden><img alt=""><button id="rm" type="button">Убрать</button></div>
+   <div class="row"><div class="l"><button class="btn ghost sm" id="ph" type="button">Фото</button><i class="chip" id="cw"></i></div><button class="btn" id="pub">Опубликовать</button></div>
+   <input type="file" id="file" accept="image/*" hidden></div></div>
+  <div id="posts"></div>
+ </section>
+ <aside class="side sheet">
+  <div class="mine"><div id="bigav"></div><b id="mn"></b><small>Так вас видят все: в ленте, чате и рейтинге</small></div>
+  <a class="btn" href="chat.html">Открыть чат</a>
+  <a class="btn ghost" href="dm.html">Личные сообщения</a>
+  <a class="btn ghost" href="music.html">Музыка</a>
+  <a class="btn ghost" href="rating.html">Рейтинг</a>
+  <a class="btn ghost" id="admb" href="admin.html" hidden>Админ-панель</a>
+  <button class="btn ghost" id="again">Взвеситься заново</button>
+  <button class="btn ghost" id="chp">Сменить пароль</button>
+  <button class="btn ghost" id="out">Выйти</button>
+ </aside>
+</main>
+<div class="ov" id="ov"><div class="modal">
+ <div class="step on" id="sa">
+  <h2>Kilogram</h2>
+  <div class="tabs2"><button type="button" id="tl" class="on">Вход</button><button type="button" id="tr">Регистрация</button></div>
+  <div class="banb" id="banBox" hidden></div>
+  <input id="nm" placeholder="Имя" maxlength="20" aria-label="Имя" autocomplete="username">
+  <input id="pw" type="password" placeholder="Пароль" maxlength="100" aria-label="Пароль" autocomplete="current-password">
+  <p class="hintp" id="pwh" hidden>Имя 2–20 символов, пароль от 6. Дальше вас взвесят — вес нужен для аватара.</p>
+  <p class="err" id="err"></p>
+  <button class="btn" id="sub">Войти</button>
+ </div>
+ <div class="step" id="s1">
+  <h2>Взвешивание</h2>
+  <div id="sc"></div>
+  <div class="readout"><span id="rd">0</span> <small>кг</small></div>
+  <p id="hint">Впиши вес: от 31 до 180 кг</p>
+  <p class="err" id="err1"></p>
+  <button class="btn" id="ok" disabled>Подтвердить вес</button>
+ </div>
+ <div class="step" id="s2">
+  <h2>Вес записан</h2><div class="stamp" id="st"></div>
+  <p>Стереть уже нельзя. Проверим, что это точно ты.</p>
+  <button class="btn" id="go">Продолжить</button>
+ </div>
+ <div class="step" id="s3">
+  <h2>Face ID</h2>
+  <div class="face" id="face"><div class="scan"></div><div class="pic" id="pic"></div></div>
+  <div class="verdict" id="vd">Сканируем…</div>
+  <p id="vp">Камера не нужна. Мы и так всё знаем.</p>
+  <button class="btn" id="fin" disabled>Войти в ленту</button>
+ </div>
+ <div class="step" id="sp">
+  <h2>Смена пароля</h2>
+  <input id="po" type="password" placeholder="Текущий пароль" maxlength="100" aria-label="Текущий пароль" autocomplete="current-password">
+  <input id="pn" type="password" placeholder="Новый пароль (от 6 символов)" maxlength="100" aria-label="Новый пароль" autocomplete="new-password">
+  <p class="err" id="perr"></p>
+  <button class="btn" id="psave">Сменить</button>
+  <button class="btn ghost" id="pcancel" type="button">Отмена</button>
+ </div>
+</div></div>
+<script>
+document.getElementById('hdr').outerHTML=nav('home.html');
+const $=id=>document.getElementById(id);
+let posts=[],img='',els={},mode='login'; // mode: login | register | reweigh
+const ago=id=>{const m=Math.round((Date.now()-parseInt(id))/6e4);return m<1?'сейчас':m<60?m+' мин':m<1440?Math.floor(m/60)+' ч':Math.floor(m/1440)+' дн'};
+const mkChip=(kg)=>kg?kg+' кг':'';
+function paint(){paintMe();$('cav').replaceChildren(avEl(KG.w,KG.n));$('cw').textContent=mkChip(KG.w);$('bigav').replaceChildren(avEl(KG.w,KG.n,96));
+ $('mn').textContent=KG.n+(KG.w?', '+KG.w+' кг':'');const inn=!!KG.tok;
+ $('again').hidden=$('chp').hidden=$('out').hidden=!inn;$('admb').hidden=!KG.staff}
+const mine=n=>n==KG.n;
+const canDel=n=>mine(n)||KG.can('delete_content');
+
+// ── Лайки: кто поставил видно под постом ──
+function fillLikes(p){const d=els[p.id];if(!d)return;const l=p.likes||{},names=Object.keys(l),n=names.length,b=d.querySelector('.lk'),by=d.querySelector('.lkby'),lst=d.querySelector('.lkl');
+ const on=Object.hasOwn(l,KG.n);
+ b.innerHTML=likeSvg(KG.w)+'<span>'+n+'</span>';b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.title=on?'Убрать свой лайк':'Поставить лайк';
+ by.hidden=!n;by.replaceChildren('Нравится: ');const bb=document.createElement('b');bb.textContent=likeNames(l,3,KG.n);by.append(bb);
+ lst.replaceChildren();[...names].sort((x,y)=>mine(y)-mine(x)).forEach(nm=>{const r=document.createElement('div');r.className='lr';
+  const s=document.createElement('span');s.textContent=mine(nm)?'Вы':nm;const c=document.createElement('i');c.className='chip';c.textContent=mkChip(l[nm]);
+  r.append(avEl(l[nm],nm),s,c);const rb=roleChip(nm);if(rb)r.append(rb);lst.append(r)});
+ if(!n)lst.hidden=true}
+function fillComments(p){const d=els[p.id];if(!d)return;const cs=p.comments||[],cl=d.querySelector('.cl');
+ d.querySelector('.cm').textContent='Комментарии'+(cs.length?' '+cs.length:'');cl.replaceChildren();
+ cs.forEach(c=>{const e=document.createElement('div');e.className='cmt';e.innerHTML='<div class="bd"><div class="mt"><span class="n"></span><i class="chip"></i><time></time></div><span class="t"></span></div>';
+  e.querySelector('.n').textContent=c.name;{const tm=e.querySelector('time');tm.textContent=stamp(c.ts);tm.title=fullDate(c.ts)}e.querySelector('.chip').textContent=mkChip(c.kg);e.querySelector('.t').textContent=c.text;
+  const rb=roleChip(c.name);if(rb)e.querySelector('.chip').after(rb);
+  if(c.id&&canDel(c.name)){const x=document.createElement('button');x.type='button';x.className='x';x.textContent='✕';x.title='Удалить комментарий';x.setAttribute('aria-label','Удалить комментарий');
+   x.onclick=()=>confirm('Удалить комментарий?')&&net.send({type:'delComment',postId:p.id,cid:c.id});e.querySelector('.mt').append(x)}
+  e.prepend(avEl(c.kg,c.name));cl.append(e)})}
+function build(p){const d=document.createElement('article');d.className='post';d.id='p-'+p.id;els[p.id]=d;
+ d.innerHTML='<div class="ava"></div><div><h3><span class="n"></span><i class="chip"></i><time></time></h3><p class="t"></p><img class="pimg" alt="Фото к посту" hidden><div class="acts"><button class="lk" type="button"></button><button class="cm" type="button"></button><button class="dl" type="button" hidden>Удалить</button></div><button class="lkby" type="button" hidden></button><div class="lkl" hidden></div><div class="thr" hidden><div class="cl"></div><form class="cf"><input maxlength="300" placeholder="Написать комментарий" aria-label="Комментарий"><button class="btn sm">Отправить</button></form></div></div>';
+ d.querySelector('.ava').replaceWith(avEl(p.kg,p.name));d.querySelector('.n').textContent=p.name;d.querySelector('.chip').textContent=mkChip(p.kg);
+ {const rb=roleChip(p.name);if(rb)d.querySelector('.chip').after(rb)}
+ {const tm=d.querySelector('time'),ts=parseInt(p.id);tm.textContent=stamp(ts);tm.title=ago(p.id)+' назад · '+fullDate(ts)}
+ const t=d.querySelector('.t');t.textContent=p.text;t.hidden=!p.text;
+ if(p.img){const i=d.querySelector('.pimg');i.src=p.img;i.hidden=false;i.onclick=()=>i.classList.toggle('big')}
+ const thr=d.querySelector('.thr');d.querySelector('.cm').onclick=()=>{thr.hidden=!thr.hidden;if(!thr.hidden)thr.querySelector('input').focus()};
+ d.querySelector('.lk').onclick=()=>KG.tok&&net.send({type:'like',postId:p.id});
+ d.querySelector('.lkby').onclick=()=>{const l=d.querySelector('.lkl');l.hidden=!l.hidden};
+ const dl=d.querySelector('.dl');dl.hidden=!canDel(p.name);dl.onclick=()=>confirm('Удалить пост?')&&net.send({type:'delPost',postId:p.id});
+ d.querySelector('.cf').onsubmit=e=>{e.preventDefault();const i=e.target.querySelector('input'),v=i.value.trim();if(!v||!KG.tok)return;net.send({type:'comment',postId:p.id,text:v});i.value=''};
+ fillLikes(p);fillComments(p);return d}
+function render(){const box=$('posts');box.replaceChildren();els={};
+ if(!posts.length){box.innerHTML='<div class="empty">Пока тихо. Опубликуй первый пост.</div>';return}
+ posts.forEach(p=>box.append(build(p)))}
+const find=id=>posts.find(p=>p.id==id);
+// Переход из уведомления: home.html#p-<id> прокручивает к посту
+function focusHash(){const m=location.hash.match(/^#p-(.+)$/),d=m&&els[decodeURIComponent(m[1])];if(!d)return;d.scrollIntoView({block:'center'});d.classList.remove('hl');void d.offsetWidth;d.classList.add('hl')}
+addEventListener('hashchange',focusHash);
+
+const St=mountStories(document.getElementById('stories'),()=>net);
+const net=connect(o=>{St.handle(o);
+ if(o.type=='init'){posts=o.posts;render();paint();focusHash()}
+ else if(o.type=='post'){posts.unshift(o);const b=$('posts');if(b.querySelector('.empty'))b.replaceChildren();b.prepend(build(o))}
+ else if(o.type=='comment'){const p=find(o.postId);if(p){(p.comments=p.comments||[]).push(o.comment);fillComments(p)}}
+ else if(o.type=='likes'){const p=find(o.postId);if(p){p.likes=o.likes;fillLikes(p)}}
+ else if(o.type=='del'){
+  if(o.kind=='post'){posts=posts.filter(p=>p.id!=o.id);const d=els[o.id];if(d)d.remove();delete els[o.id];if(!posts.length)$('posts').innerHTML='<div class="empty">Пока тихо. Опубликуй первый пост.</div>'}
+  else if(o.kind=='comment'){const p=find(o.postId);if(p){p.comments=(p.comments||[]).filter(c=>c.id!=o.id);fillComments(p)}}}
+ else if(o.type=='me'){paint();posts.forEach(fillLikes)}
+ // ── вход и регистрация ──
+ else if(o.type=='open'){if(!KG.tok&&!$('ov').classList.contains('show'))openAuth()}
+ else if(o.type=='nameFree'){if(o.ok)startWeigh('register');else $('err').textContent=o.error}
+ else if(o.type=='authOk'){$('pw').value='';paint();if(mode=='register'){$('st').textContent=KG.w+' кг';show('s2')}else $('ov').classList.remove('show')}
+ else if(o.type=='authErr'){
+  if(o.code=='register'){show('sa');setTab('register');$('err').textContent=o.error;sc.lock(false)}
+  else if(o.code=='login')$('err').textContent=o.error;
+  else if(o.code=='session'){paint();openAuth()}}
+ else if(o.type=='passwdRes'){if(o.ok){$('perr').style.color='';$('perr').textContent='Пароль изменён';setTimeout(()=>$('ov').classList.remove('show'),900)}else{$('perr').textContent=o.error}}
+ else if(o.type=='bye')location.reload()});
+
+$('ph').onclick=()=>$('file').click();
+$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ try{img=await shrink(f);$('prev').querySelector('img').src=img;$('prev').hidden=false}catch{alert('Не удалось загрузить фото. Попробуй другое.')}};
+$('rm').onclick=()=>{img='';$('prev').hidden=true};
+$('pub').onclick=()=>{const t=$('txt').value.trim();if((!t&&!img)||!KG.tok)return;net.send({type:'post',text:t,img});$('txt').value='';img='';$('prev').hidden=true};
+
+// ── окно входа ──
+const sc=mountScale($('sc'),k=>{$('rd').textContent=k;$('ok').disabled=k<=30;$('hint').textContent=k<=30?'Впиши вес: от 31 до 180 кг':'Проверь и подтверди'});
+const show=id=>{['sa','s1','s2','s3','sp'].forEach(s=>$(s).classList.toggle('on',s==id))};
+function setTab(m){mode=m;$('tl').classList.toggle('on',m=='login');$('tr').classList.toggle('on',m=='register');
+ $('sub').textContent=m=='login'?'Войти':'Далее';$('pw').autocomplete=m=='login'?'current-password':'new-password';$('pwh').hidden=m=='login';$('err').textContent=''}
+function openAuth(){$('ov').classList.add('show');show('sa');setTab('login');
+ const ban=sessionStorage.getItem('kg_ban'),msg=sessionStorage.getItem('kg_msg');
+ if(ban){const b=JSON.parse(ban);$('banBox').hidden=false;$('banBox').textContent='Аккаунт заблокирован. Причина: '+(b.reason||'не указана')+'. '+(b.until?'До '+fullDate(b.until)+'.':'Бессрочно.');sessionStorage.removeItem('kg_ban')}else $('banBox').hidden=true;
+ if(msg){$('err').textContent=msg;sessionStorage.removeItem('kg_msg')}}
+function startWeigh(m){mode=m;show('s1');$('err1').textContent='';sc.reset();sc.lock(false);$('ok').disabled=true}
+$('tl').onclick=()=>setTab('login');$('tr').onclick=()=>setTab('register');
+$('sub').onclick=()=>{const n=$('nm').value.trim(),p=$('pw').value;$('err').textContent='';
+ if(!n||!p)return $('err').textContent='Введите имя и пароль';
+ if(!net.ok)return $('err').textContent='Нет связи с сервером. Запусти: node server.js';
+ if(mode=='login')net.send({type:'login',name:n,pass:p});
+ else{if(p.length<6)return $('err').textContent='Пароль: минимум 6 символов';net.send({type:'nameFree',name:n})}};
+[$('nm'),$('pw')].forEach(i=>i.onkeydown=e=>{if(e.key=='Enter')$('sub').click()});
+$('ok').onclick=()=>{const w=sc.kg;sc.lock(true);
+ if(mode=='register')net.send({type:'register',name:$('nm').value.trim(),pass:$('pw').value,kg:w});
+ else{net.send({type:'reweigh',kg:w});$('st').textContent=w+' кг';show('s2')}};
+$('go').onclick=()=>{show('s3');const f=$('face'),c=tier(KG.w||+$('rd').textContent);f.classList.remove('done');f.style.background='';$('fin').disabled=true;$('vd').textContent='Сканируем…';$('vp').textContent='Камера не нужна. Мы и так всё знаем.';
+ setTimeout(()=>{$('pic').textContent=c[1];f.style.background=c[4];f.classList.add('done');$('vd').textContent='Вы — '+c[2].toLowerCase();$('vp').textContent=c[3]+' Этот аватар теперь видят все.';$('fin').disabled=false},2200)};
+$('fin').onclick=()=>{$('ov').classList.remove('show');paint();posts.forEach(fillLikes)};
+$('me').onclick=$('again').onclick=()=>{if(!KG.tok)return openAuth();$('ov').classList.add('show');startWeigh('reweigh')};
+$('chp').onclick=()=>{$('ov').classList.add('show');show('sp');$('po').value=$('pn').value='';$('perr').textContent=''};
+$('pcancel').onclick=()=>$('ov').classList.remove('show');
+$('psave').onclick=()=>{$('perr').textContent='';if(!$('po').value||$('pn').value.length<6)return $('perr').textContent='Введите текущий пароль и новый (от 6 символов)';net.send({type:'passwd',old:$('po').value,pass:$('pn').value})};
+$('out').onclick=()=>{net.send({type:'logout'});KG.clear();setTimeout(()=>location.reload(),200)};
+paint();if(!KG.tok)openAuth();
+</script></body></html>

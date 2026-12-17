@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kilogram — личные сообщения</title><script src="scale.js"></script><script src="calls.js"></script><script src="social.js"></script><script>document.write(FONTS)</script>
+<link rel="stylesheet" href="style.css">
+</head><body class="chatp wide">
+<div id="hdr"></div>
+<main><div class="sheet panel"><div class="dmw" id="w">
+ <section class="dml" aria-label="Пользователи">
+  <div class="head"><h2>Личные</h2></div>
+  <div class="sr"><input id="q" placeholder="Найти человека" aria-label="Поиск" autocomplete="off"></div>
+  <div class="ls" id="ls"></div>
+ </section>
+ <section class="dmr" aria-label="Переписка">
+  <div class="none" id="none">Выбери человека слева, чтобы написать ему лично.<br>Эти сообщения видите только вы двое.</div>
+  <div class="head" id="ph" hidden><button class="back" id="bk" aria-label="Назад">←</button><div id="pav"></div><div><h2 id="pn"></h2><p id="pw"></p></div><div class="calls"><button type="button" id="ac" aria-label="Позвонить">📞</button><button type="button" id="vc" aria-label="Видеозвонок">🎥</button></div></div>
+  <div id="log" aria-live="polite" hidden></div>
+  <form id="f" class="sendf" hidden><input id="t" placeholder="Личное сообщение" autocomplete="off" maxlength="500" aria-label="Сообщение"><button class="btn">Отправить</button></form>
+ </section>
+</div></div></main>
+<script>
+document.getElementById('hdr').outerHTML=nav('dm.html');
+if(!KG.tok)location.href='home.html';
+paintMe();document.getElementById('me').onclick=()=>location.href='home.html';
+const $=id=>document.getElementById(id);
+const L=msgList($('log'));
+let users={},convs={},cur=decodeURIComponent(location.hash.slice(1)||'');
+const read=(()=>{try{return JSON.parse(localStorage.getItem('kg_dmr')||'{}')}catch{return{}}})();
+const markRead=p=>{const l=convs[p]||[];read[p]=l.length?l[l.length-1].ts:Date.now();try{localStorage.setItem('kg_dmr',JSON.stringify(read))}catch{}};
+const unread=p=>(convs[p]||[]).filter(m=>m.from==p&&m.ts>(read[p]||0)).length;
+const last=p=>{const l=convs[p];return l&&l.length?l[l.length-1]:null};
+const kgOf=n=>{const u=users[n];return u?(typeof u=='number'?u:u.kg):0};
+function drawList(){const box=$('ls'),f=$('q').value.trim().toLowerCase();box.replaceChildren();
+ const names=[...new Set([...Object.keys(users),...Object.keys(convs)])].filter(n=>n!=KG.n&&n.toLowerCase().includes(f));
+ names.sort((a,b)=>((last(b)||{}).ts||0)-((last(a)||{}).ts||0)||a.localeCompare(b,'ru'));
+ if(!names.length)box.innerHTML='<p style="color:var(--mut);padding:10px 12px">Никого не нашлось.</p>';
+ names.forEach(n=>{const l=last(n),u=unread(n),b=document.createElement('button');b.className='pr'+(n==cur?' on':'');b.type='button';
+  b.innerHTML='<div class="pt"><b><span></span><i class="chip"></i></b><small></small></div>'+(u?'<span class="ub"></span>':'');
+  b.querySelector('span').textContent=n;b.querySelector('.chip').textContent=kgOf(n)?kgOf(n)+' кг':'';
+  b.querySelector('small').textContent=l?(l.from==KG.n?'Вы: ':'')+(l.track?'🎵 '+l.track.title:l.circle&&!l.text?'🔵 кружок':l.text):'Написать первым';
+  if(u)b.querySelector('.ub').textContent=u;
+  b.prepend(avEl(kgOf(n),n));b.onclick=()=>open(n);box.append(b)})}
+function open(p){cur=p;history.replaceState(null,'','#'+encodeURIComponent(p));
+ $('w').classList.add('open');$('none').hidden=true;$('ph').hidden=$('log').hidden=$('f').hidden=false;
+ $('pn').textContent=p;$('pw').textContent=kgOf(p)?kgOf(p)+' кг':'Сейчас не в сети или ещё не взвешивался';$('pav').replaceChildren(avEl(kgOf(p),p,40));
+ L.clear();const l=convs[p]||[];l.forEach(m=>L.add({...m,name:m.from},m.from==KG.n,m.from));
+ if(!l.length)L.sys('Начни переписку — это видите только вы двое.');
+ markRead(p);drawList();if(innerWidth>900)$('t').focus({preventScroll:true})}
+const net=connect(o=>{
+ if(o.type=='init'||o.type=='users'){users=o.users;drawList();if(cur&&$('ph').hidden)open(cur);else if(cur)$('pw').textContent=kgOf(cur)?kgOf(cur)+' кг':''}
+ else if(o.type=='dms'){convs=o.convs;drawList();if(cur)open(cur)}
+ else if(o.type=='dm'){const p=o.from==KG.n?o.to:o.from;(convs[p]=convs[p]||[]).push(o);
+  if(p==cur){if(convs[p].length==1)L.clear();L.add({...o,name:o.from},o.from==KG.n,o.from);markRead(p)}drawList()}
+ else if(o.type=='close'){L.sys('Связь потеряна. Запусти сервер: node server.js')}});
+addCircleBtn($('f'),c=>cur&&net.send({type:'dm',to:cur,circle:c}));
+const call=v=>{if(!cur||!net.ok)return;if(!window.isSecureContext)return alert('Звонки работают только по https');
+ Call.send=x=>net.send(x);Call.start(cur,v)};
+$('ac').onclick=()=>call(false);$('vc').onclick=()=>call(true);
+$('q').oninput=drawList;
+addEventListener('hashchange',()=>{const p=decodeURIComponent(location.hash.slice(1));if(p&&p!=cur)open(p)});
+$('bk').onclick=()=>{$('w').classList.remove('open');cur='';history.replaceState(null,'','dm.html');drawList()};
+$('f').onsubmit=e=>{e.preventDefault();const t=$('t');if(!t.value.trim()||!net.ok||!cur)return;
+ net.send({type:'dm',to:cur,text:t.value});t.value=''};
+</script></body></html>

@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kilogram — граммы</title><script src="scale.js"></script><script src="calls.js"></script><script>document.write(FONTS)</script>
+<link rel="stylesheet" href="style.css">
+<style>
+main{grid-template-columns:minmax(0,440px);align-items:start}
+.rw{padding:18px 18px 16px;display:flex;flex-direction:column;gap:12px}
+.rw p{margin:2px 0 0;color:var(--mut);font-size:14px}
+.tabs{display:flex;gap:6px}
+.tabs button{border:0;background:var(--soft);color:var(--mut);font:600 14px Onest,sans-serif;padding:9px 18px;border-radius:999px;cursor:pointer}
+.tabs button.on{background:var(--ink);color:var(--bg)}
+.rf{display:flex;gap:8px}.rf input{flex:1;min-width:0;border-radius:999px;padding:11px 18px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{border:0;background:var(--soft);color:var(--ink);font:500 13px Onest,sans-serif;padding:6px 12px;border-radius:999px;cursor:pointer}
+.chips button:hover{box-shadow:inset 0 0 0 1.5px var(--ink)}
+.fd{height:calc(100dvh - 300px);min-height:420px;max-height:760px;overflow-y:auto;scroll-snap-type:y mandatory;border-radius:20px;background:#000;scrollbar-width:none;overscroll-behavior:contain}
+.fd::-webkit-scrollbar{display:none}
+.rl{position:relative;height:100%;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden;background:#000 center/cover no-repeat}
+.rl::before{content:"";position:absolute;inset:0;background:inherit;filter:blur(18px) brightness(.6);transform:scale(1.1)}
+.rl .v{position:absolute;top:0;bottom:0;left:50%;transform:translateX(-50%);aspect-ratio:9/16;max-width:100%;background:#000 center/cover no-repeat}
+.rl iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none}
+.rl .tap{position:absolute;inset:0;z-index:1;cursor:pointer}
+.rl .pz{position:absolute;left:50%;top:50%;width:68px;height:68px;margin:-34px 0 0 -34px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;display:none;place-items:center;z-index:1;pointer-events:none;backdrop-filter:blur(6px)}
+.rl .pz .ic{width:30px;height:30px}
+.rl.paused .pz{display:grid}
+.rl .cap{position:absolute;left:0;right:64px;bottom:0;padding:48px 14px 14px;color:#fff;line-height:1.3;background:linear-gradient(transparent,rgba(0,0,0,.7));pointer-events:none}
+.rl .cap b{display:block;font-size:14px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.rl .cap span{font-size:12px;opacity:.75}
+.rl .act{position:absolute;right:8px;bottom:70px;display:flex;flex-direction:column;gap:10px;z-index:2}
+.rl .act button{width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.5);color:#fff;cursor:pointer;display:grid;place-items:center;padding:0;backdrop-filter:blur(6px)}
+.rl .act button:hover{background:rgba(0,0,0,.75)}.rl .act button.on{color:var(--needle)}.rl .act button.on .ic{fill:currentColor}
+.rl .act .ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.rl .by{position:absolute;left:12px;top:10px;z-index:2;font-size:12px;color:#fff;background:rgba(0,0,0,.5);padding:3px 10px;border-radius:999px;backdrop-filter:blur(6px)}
+.rl .lkb{font-size:12px;opacity:.9;margin-top:3px}.rl .lkb:empty{display:none}
+.emp{height:100%;display:grid;place-items:center;text-align:center;color:#9aa4ac;padding:24px;line-height:1.5}
+.note{font-size:12px;color:var(--mut);margin:0}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 20px;border-radius:999px;font-weight:600;font-size:14px;z-index:30;opacity:0;pointer-events:none;transition:opacity .2s}.toast.show{opacity:1}
+@media(max-width:900px){.rw{padding:12px}.fd{height:calc(100dvh - 330px)}}
+</style></head><body>
+<div id="hdr"></div>
+<main><section class="sheet rw">
+ <div><h2>Граммы</h2><p>Листай вверх-вниз. Видео подгружаются сами</p></div>
+ <form class="rf" id="addf"><input id="url" placeholder="Своё видео: вставь ссылку на YouTube Shorts" aria-label="Ссылка на видео" autocomplete="off"><button class="btn sm">Добавить</button></form>
+ <div class="fd" id="fd" tabindex="0" aria-label="Лента коротких видео"></div>
+ <p class="note" id="nt"></p>
+</section></main>
+<div class="toast" id="toast"></div>
+<script>
+document.getElementById('hdr').outerHTML=nav('reels.html');
+if(!KG.tok)location.href='home.html';
+paintMe();document.getElementById('me').onclick=()=>location.href='home.html';
+const $=id=>document.getElementById(id);
+Object.assign(IC,{
+ vol:'<path d="M4 9.5v5h4l5 4v-13l-5 4zM16.5 9a4 4 0 010 6M19 6.5a8 8 0 010 11"/>',
+ mute:'<path d="M4 9.5v5h4l5 4v-13l-5 4zM17 9.5l5 5M22 9.5l-5 5"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',
+ trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>'});
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),2600)}
+const HOST=(location.protocol=='file:'?'http://localhost:8080':location.origin);
+const LK='kg_rl';
+const liked=()=>{try{return JSON.parse(localStorage.getItem(LK)||'[]')}catch{return[]}};
+const setLiked=a=>{try{localStorage.setItem(LK,JSON.stringify(a))}catch{}};
+
+let reels=[],shown=new Set(),muted=true,activeEl=null,io=null,loading=false,inited=false,wsInit=false;
+const fd=$('fd');
+const net=connect(o=>{
+ if(o.type=='init'){reels=o.reels||[];wsInit=true;start()}
+ else if(o.type=='reel'&&!io){reels=[o.reel,...reels.filter(r=>r.id!=o.reel.id)]}
+ else if(o.type=='reel'){reels=[o.reel,...reels.filter(r=>r.id!=o.reel.id)];
+  if(!shown.has(o.reel.id)){const el=slide(o.reel);fd.prepend(el);io.observe(el);shown.add(o.reel.id);fd.scrollTop=0}else toast('Видео добавлено в ленту')}
+ else if(o.type=='reelLikes'){const r=reels.find(x=>x.id==o.id);if(r)r.likes=o.likes;const e=fd.querySelector('[data-id="'+o.id+'"]');if(e&&e._paint)e._paint()}
+ else if(o.type=='del'&&o.kind=='reel'){reels=reels.filter(r=>r.id!=o.id);const e=fd.querySelector('[data-id="'+o.id+'"]');if(e){if(e===activeEl)activeEl=null;e.remove()}}
+ else if(o.type=='reelErr')toast(o.text);
+ else if(o.type=='close')$('nt').textContent='Связь с сервером потеряна. Запусти: node server.js'
+ else if(o.type=='open')$('nt').textContent=''});
+
+$('addf').onsubmit=e=>{e.preventDefault();const v=$('url').value.trim();if(!v)return;
+ if(!net.ok)return toast('Нет связи с сервером');net.send({type:'reel',url:v});$('url').value=''};
+
+const ytUrl=id=>'https://www.youtube.com/shorts/'+id;
+function embed(id){const p=new URLSearchParams({autoplay:1,mute:muted?1:0,loop:1,playlist:id,controls:0,playsinline:1,rel:0,modestbranding:1,enablejsapi:1,fs:0,disablekb:1,iv_load_policy:3});
+ if(/^https?:$/.test(location.protocol))p.set('origin',location.origin);
+ const f=document.createElement('iframe');f.src='https://www.youtube.com/embed/'+id+'?'+p;f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.title='Видео';f.referrerPolicy='strict-origin-when-cross-origin';return f}
+const yt=(f,fn)=>f&&f.contentWindow&&f.contentWindow.postMessage(JSON.stringify({event:'command',func:fn,args:''}),'*');
+
+function slide(v){
+ const d=document.createElement('div');d.className='rl';d.dataset.id=v.id;
+ const th=`url("https://i.ytimg.com/vi/${v.id}/hqdefault.jpg")`;d.style.backgroundImage=th;
+ d.innerHTML='<div class="v"><div class="tap"></div><div class="pz"></div></div><div class="cap"><b></b><span></span><div class="lkb"></div></div><div class="act"></div>';
+ d.querySelector('.v').style.backgroundImage=th;
+ d.querySelector('.pz').innerHTML=ico('pause');
+ // Нажал на видео — пауза и кнопка стопа; нажал ещё раз — играет дальше
+ d.querySelector('.tap').onclick=()=>{const f=d.querySelector('iframe');if(!f)return;const p=d.classList.toggle('paused');yt(f,p?'pauseVideo':'playVideo')};
+ d.querySelector('b').textContent=v.title||'';d.querySelector('.cap span').textContent=v.author||'';
+ if(v.by){const b=document.createElement('div');b.className='by';b.textContent='Добавил(а): '+v.by;d.append(b)}
+ const act=d.querySelector('.act');
+ const btn=(k,label,fn)=>{const b=document.createElement('button');b.type='button';b.title=label;b.setAttribute('aria-label',label);b.innerHTML=ico(k);b.onclick=fn;act.append(b);return b};
+ // Грамм, сохранённый в Kilogram, лайкается через сервер (видно, кто лайкнул); остальные — только у вас
+ const srv=!!v.by,lkb=d.querySelector('.lkb');
+ const lk=btn('heart','Нравится',()=>{if(srv)return net.send({type:'reelLike',id:v.id});const a=liked(),i=a.indexOf(v.id);i<0?a.push(v.id):a.splice(i,1);setLiked(a);lk.classList.toggle('on',i<0)});
+ d._paint=()=>{if(!srv)return;const l=v.likes||{},n=Object.keys(l).length;lk.classList.toggle('on',Object.hasOwn(l,KG.n));lk.title=n?'Нравится: '+likeNames(l,20,KG.n):'Нравится';lkb.textContent=n?'♥ '+likeNames(l,3,KG.n):''};
+ if(srv)d._paint();else lk.classList.toggle('on',liked().includes(v.id));
+ btn('share','Отправить в общий чат',()=>{if(!net.ok)return toast('Нет связи с сервером');
+  net.send({type:'chat',text:'▶ '+(v.title||'Видео')+'\n'+ytUrl(v.id)});toast('Отправлено в чат')});
+ if(!v.by)btn('plus','Сохранить в ленту Kilogram для всех',()=>{if(!net.ok)return toast('Нет связи с сервером');
+  net.send({type:'reel',id:v.id,title:v.title,author:v.author});});
+ if(v.by&&(v.by==KG.n||KG.can('delete_content')))btn('trash','Удалить грамм',()=>confirm('Удалить грамм из ленты?')&&net.send({type:'delReel',id:v.id}));
+ btn(muted?'mute':'vol','Звук',()=>{muted=!muted;document.querySelectorAll('.rl .act button[title="Звук"]').forEach(b=>b.innerHTML=ico(muted?'mute':'vol'));
+  yt(d.querySelector('iframe'),muted?'mute':'unMute')});
+ return d}
+
+// Играет только то видео, которое сейчас на экране
+function setup(){
+ io=new IntersectionObserver(es=>es.forEach(e=>{const el=e.target;
+  if(e.isIntersecting&&e.intersectionRatio>=.6){if(activeEl&&activeEl!==el)stop(activeEl);if(!el.querySelector('iframe')){el.classList.remove('paused');el.querySelector('.v').append(embed(el.dataset.id))};activeEl=el;
+   // осталось два видео до конца — подгружаем новые
+   const all=[...fd.children];if(all.indexOf(el)>=all.length-2)more()}
+  else if(!e.isIntersecting&&el===activeEl){stop(el);activeEl=null}}),{root:fd,threshold:[0,.6]})}
+function stop(el){const f=el.querySelector('iframe');f&&f.remove();el.classList.remove('paused')}
+function add(list){let n=0;list.forEach(v=>{if(shown.has(v.id))return;shown.add(v.id);const el=slide(v);fd.append(el);io.observe(el);n++});return n}
+
+async function more(){
+ if(loading)return;loading=true;
+ try{const r=await fetch(HOST+'/feed');const d=await r.json();
+  const n=add(d.items||[]);
+  $('nt').textContent=d.error?('Не получилось загрузить с YouTube: '+d.error+(d.fallback?'. Показываю запасные видео.':'')):'';
+  if(!n&&!fd.children.length)fd.innerHTML='<div class="emp">Видео не нашлось. Проверь, что сервер запущен</div>'}
+ catch{if(!fd.children.length)fd.innerHTML='<div class="emp">Нет связи с сервером.<br>Запусти: node server.js</div>';$('nt').textContent='Сервер не отвечает на '+HOST}
+ loading=false}
+
+// Сначала видео, которые добавили друзья, потом бесконечная лента
+function start(){if(inited||location.protocol=='file:')return;inited=true;setup();fd.replaceChildren();add(reels);more()}
+if(location.protocol=='file:'){fd.innerHTML='<div class="emp">YouTube не играет со страниц-файлов (ошибка 153).<br>Запусти node server.js и открой<br><b>http://localhost:8080/reels.html</b></div>';$('nt').textContent=''}
+else fd.innerHTML='<div class="emp">Загружаем видео…</div>';
+setTimeout(()=>{if(!wsInit)start()},1500); // если сокет не ответил — всё равно грузим ленту
+fd.addEventListener('keydown',e=>{if(e.key!='ArrowDown'&&e.key!='ArrowUp')return;e.preventDefault();fd.scrollBy({top:(e.key=='ArrowDown'?1:-1)*fd.clientHeight,behavior:'smooth'})});
+</script></body></html>
